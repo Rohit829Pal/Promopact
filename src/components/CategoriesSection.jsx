@@ -1,7 +1,7 @@
 import { PRODUCT_CATEGORIES } from '../data/siteData';
 import { ArrowRightIcon, SuitIcon } from './SuitIcon';
 
-export default function CategoriesSection({ onSelectCategory }) {
+export default function CategoriesSection({ onSelectCategory, highlightedCategoryId }) {
   return (
     <section
       id="categories"
@@ -12,7 +12,7 @@ export default function CategoriesSection({ onSelectCategory }) {
         <div className="max-w-2xl">
           <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#9E2A2B]">
             <SuitIcon suit="heart" className="h-3.5 w-3.5" />
-            <span>Product Categories</span>
+            <span>Product Collection</span>
           </div>
           <h2 className="font-display mt-3 text-3xl font-semibold tracking-tight text-[#121824] sm:text-4xl">
             Card Decks Tailored to Every Purpose
@@ -27,10 +27,17 @@ export default function CategoriesSection({ onSelectCategory }) {
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {PRODUCT_CATEGORIES.map((category) => {
             const isRedSuit = category.suit === 'heart' || category.suit === 'diamond';
+            const isHighlighted = highlightedCategoryId === category.id;
+
             return (
               <article
                 key={category.id}
-                className="deck-card group flex flex-col justify-between rounded-2xl border border-[#E2DACB] bg-white p-6 shadow-sm hover:border-[#C89B3C] hover:shadow-xl focus-within:border-[#C89B3C] focus-within:shadow-xl"
+                id={`category-${category.id}`}
+                className={`deck-card group flex flex-col justify-between rounded-2xl border bg-white p-6 shadow-sm hover:border-[#C89B3C] hover:shadow-xl focus-within:border-[#C89B3C] focus-within:shadow-xl ${
+                  isHighlighted
+                    ? 'border-[#9E2A2B] ring-2 ring-[#9E2A2B]/25 shadow-lg'
+                    : 'border-[#E2DACB]'
+                }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-4">
@@ -43,7 +50,13 @@ export default function CategoriesSection({ onSelectCategory }) {
                     >
                       <SuitIcon suit={category.suit} className="h-5 w-5" />
                     </span>
-                    <span className="rounded-full bg-[#FAF7F2] px-3 py-1 text-xs font-medium text-[#6B7280] ring-1 ring-[#E8E0D2]">
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-medium ring-1 ${
+                        isHighlighted
+                          ? 'bg-[#9E2A2B] text-white ring-[#9E2A2B]'
+                          : 'bg-[#FAF7F2] text-[#6B7280] ring-[#E8E0D2]'
+                      }`}
+                    >
                       {category.tagline}
                     </span>
                   </div>

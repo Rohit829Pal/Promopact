@@ -11,6 +11,7 @@ import { ENQUIRY_CATEGORIES } from './data/siteData';
 
 export default function App() {
   const [selectedCategory, setSelectedCategory] = useState(ENQUIRY_CATEGORIES[0]);
+  const [highlightedCategoryId, setHighlightedCategoryId] = useState('');
   const [submittedEnquiry, setSubmittedEnquiry] = useState(null);
 
   const scrollToTarget = useCallback((href) => {
@@ -25,6 +26,15 @@ export default function App() {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }, []);
+
+  const handleSelectCollection = useCallback(
+    (category) => {
+      setHighlightedCategoryId(category.id);
+      setSelectedCategory(category.title);
+      scrollToTarget(`#category-${category.id}`);
+    },
+    [scrollToTarget],
+  );
 
   const handleSelectCategory = useCallback(
     (categoryName) => {
@@ -44,12 +54,18 @@ export default function App() {
         Skip to main content
       </a>
 
-      <Header onNavigate={scrollToTarget} />
+      <Header
+        onNavigate={scrollToTarget}
+        onSelectCollection={handleSelectCollection}
+      />
 
       <main id="main-content" className="flex-1">
         <HeroSection onNavigate={scrollToTarget} />
         <AboutSection />
-        <CategoriesSection onSelectCategory={handleSelectCategory} />
+        <CategoriesSection
+          onSelectCategory={handleSelectCategory}
+          highlightedCategoryId={highlightedCategoryId}
+        />
         <FeaturedWorkSection onRequestSimilar={handleSelectCategory} />
         <WhyChooseUsSection onNavigate={scrollToTarget} />
         <EnquirySection
