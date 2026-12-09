@@ -1,7 +1,7 @@
-import { NAV_LINKS, PRODUCT_CATEGORIES } from '../data/siteData';
+import { PRODUCT_CATEGORIES } from '../data/siteData';
 import { SuitIcon } from './SuitIcon';
 
-export default function Footer({ onNavigate, onSelectCategory }) {
+export default function Footer({ onNavigatePage, onNavigateSection, onSelectCollection }) {
   const year = new Date().getFullYear();
 
   return (
@@ -32,37 +32,74 @@ export default function Footer({ onNavigate, onSelectCategory }) {
           {/* Quick Navigation */}
           <div className="md:col-span-3">
             <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E5C272]">
-              Navigation
+              Pages &amp; Sections
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm">
-              {NAV_LINKS.map((link) => (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(link.href);
-                    }}
-                    className="transition-colors hover:text-white"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigatePage('home')}
+                  className="transition-colors hover:text-white"
+                >
+                  Home
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigatePage('about')}
+                  className="transition-colors hover:text-white"
+                >
+                  About Us
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onSelectCollection('all')}
+                  className="transition-colors hover:text-white"
+                >
+                  Collection
+                </button>
+              </li>
+              <li>
+                <a
+                  href="#featured-work"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigateSection('#featured-work');
+                  }}
+                  className="transition-colors hover:text-white"
+                >
+                  Featured Work
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#enquiry"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigateSection('#enquiry');
+                  }}
+                  className="transition-colors hover:text-white"
+                >
+                  Enquire
+                </a>
+              </li>
             </ul>
           </div>
 
           {/* Product Categories */}
           <div className="md:col-span-4">
             <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E5C272]">
-              Card Categories
+              Card Collection
             </h3>
             <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
               {PRODUCT_CATEGORIES.map((category) => (
                 <li key={category.id}>
                   <button
                     type="button"
-                    onClick={() => onSelectCategory(category.title)}
+                    onClick={() => onSelectCollection(category.id)}
                     className="text-left transition-colors hover:text-white"
                   >
                     {category.title}

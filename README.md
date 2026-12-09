@@ -29,7 +29,8 @@ npm run preview
 
 ## Implemented Features
 
-- **Responsive Header & Mobile Drawer (`src/components/Header.jsx`)**: Sticky navigation bar with brand mark, smooth-scrolling section links, desktop CTA button, and an accessible mobile menu drawer (supports Escape key and link-click dismissal).
+- **Responsive Header & Collection Dropdown (`src/components/Header.jsx`)**: Sticky navigation bar with Home, About, a **Collection** dropdown (desktop hover/click menu + mobile accordion submenu), Featured Work, Why Us, and Enquire links, plus an accessible mobile menu drawer.
+- **Dedicated About & Collection Views (`src/components/AboutPage.jsx`, `src/components/CollectionPage.jsx`)**: Dedicated About Us page with 4-step manufacturing workflow and a Collection page with interactive category filters and matching deck showcases, alongside the main landing page sections.
 - **Hero Section (`src/components/HeroSection.jsx`)**: Editorial headline, concise introduction to A India Print House, dual calls to action, and custom playing card product photography.
 - **About Section (`src/components/AboutSection.jsx`)**: Overview of custom card-printing capabilities across card faces, backs, and bespoke packaging.
 - **Product Categories (`src/components/CategoriesSection.jsx`)**: Six interactive category cards (*Premium Decks*, *Promotional Cards*, *Corporate / Branded*, *Educational / Flash*, *Souvenir Decks*, and *Poker & Card Games*) with hover/focus elevation and one-click enquiry pre-selection.

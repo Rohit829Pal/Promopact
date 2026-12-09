@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { NAV_LINKS, PRODUCT_CATEGORIES } from '../data/siteData';
+import { PRODUCT_CATEGORIES } from '../data/siteData';
 import { ArrowRightIcon, SuitIcon } from './SuitIcon';
 
 function ChevronDownIcon({ className = 'w-4 h-4' }) {
@@ -19,7 +19,12 @@ function ChevronDownIcon({ className = 'w-4 h-4' }) {
   );
 }
 
-export default function Header({ onNavigate, onSelectCollection }) {
+export default function Header({
+  activePage,
+  onNavigatePage,
+  onNavigateSection,
+  onSelectCollection,
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collectionOpen, setCollectionOpen] = useState(false);
   const [mobileCollectionOpen, setMobileCollectionOpen] = useState(false);
@@ -55,20 +60,32 @@ export default function Header({ onNavigate, onSelectCollection }) {
     };
   }, []);
 
-  const handleLinkClick = (e, href) => {
-    e.preventDefault();
+  const closeAllMenus = () => {
     setMobileOpen(false);
     setCollectionOpen(false);
     setMobileCollectionOpen(false);
-    onNavigate(href);
   };
 
-  const handleCollectionItemClick = (category) => {
-    setCollectionOpen(false);
-    setMobileOpen(false);
-    setMobileCollectionOpen(false);
-    onSelectCollection(category);
+  const handlePageClick = (page) => {
+    closeAllMenus();
+    onNavigatePage(page);
   };
+
+  const handleSectionClick = (e, href) => {
+    e.preventDefault();
+    closeAllMenus();
+    onNavigateSection(href);
+  };
+
+  const handleCollectionItemClick = (categoryId) => {
+    closeAllMenus();
+    onSelectCollection(categoryId);
+  };
+
+  const navItemClass = (isActive) =>
+    `text-sm font-medium transition-colors focus:outline-none focus-visible:text-[#9E2A2B] ${
+      isActive ? 'text-[#9E2A2B] font-semibold' : 'text-[#374151] hover:text-[#9E2A2B]'
+    }`;
 
   return (
     <header
@@ -80,10 +97,10 @@ export default function Header({ onNavigate, onSelectCollection }) {
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
         {/* Brand Logo */}
-        <a
-          href="#top"
-          onClick={(e) => handleLinkClick(e, '#top')}
-          className="group flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9E2A2B] rounded-lg pr-2"
+        <button
+          type="button"
+          onClick={() => handlePageClick('home')}
+          className="group flex items-center gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9E2A2B] rounded-lg pr-2"
         >
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#121824] text-[#C89B3C] shadow-sm ring-1 ring-[#C89B3C]/30 transition-transform duration-200 group-hover:scale-105">
             <SuitIcon suit="spade" className="h-5 w-5" />
@@ -96,17 +113,25 @@ export default function Header({ onNavigate, onSelectCollection }) {
               Custom Playing Cards
             </span>
           </div>
-        </a>
+        </button>
 
         {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary Navigation">
-          <a
-            href="#about"
-            onClick={(e) => handleLinkClick(e, '#about')}
-            className="text-sm font-medium text-[#374151] transition-colors hover:text-[#9E2A2B] focus:outline-none focus-visible:text-[#9E2A2B] focus-visible:underline underline-offset-4"
+        <nav className="hidden items-center gap-6 lg:flex" aria-label="Primary Navigation">
+          <button
+            type="button"
+            onClick={() => handlePageClick('home')}
+            className={navItemClass(activePage === 'home')}
+          >
+            Home
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handlePageClick('about')}
+            className={navItemClass(activePage === 'about')}
           >
             About
-          </a>
+          </button>
 
           {/* Collection Dropdown */}
           <div
@@ -117,13 +142,13 @@ export default function Header({ onNavigate, onSelectCollection }) {
           >
             <button
               type="button"
-              onClick={() => setCollectionOpen((prev) => !prev)}
+              onClick={() => handleCollectionItemClick('all')}
               aria-expanded={collectionOpen}
               aria-haspopup="true"
               aria-controls="desktop-collection-menu"
-              className={`inline-flex items-center gap-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:text-[#9E2A2B] ${
-                collectionOpen ? 'text-[#9E2A2B]' : 'text-[#374151] hover:text-[#9E2A2B]'
-              }`}
+              className={`inline-flex items-center gap-1.5 ${navItemClass(
+                activePage === 'collection' || collectionOpen,
+              )}`}
             >
               <span>Collection</span>
               <ChevronDownIcon
@@ -147,7 +172,7 @@ export default function Header({ onNavigate, onSelectCollection }) {
                     </span>
                     <button
                       type="button"
-                      onClick={(e) => handleLinkClick(e, '#categories')}
+                      onClick={() => handleCollectionItemClick('all')}
                       className="text-xs font-semibold text-[#374151] hover:text-[#9E2A2B]"
                     >
                       View All
@@ -162,7 +187,7 @@ export default function Header({ onNavigate, onSelectCollection }) {
                           key={category.id}
                           type="button"
                           role="menuitem"
-                          onClick={() => handleCollectionItemClick(category)}
+                          onClick={() => handleCollectionItemClick(category.id)}
                           className="group flex items-start gap-2.5 rounded-xl p-2.5 text-left transition-colors hover:bg-[#FAF7F2] focus:bg-[#FAF7F2] focus:outline-none"
                         >
                           <span
@@ -188,39 +213,50 @@ export default function Header({ onNavigate, onSelectCollection }) {
                   </div>
 
                   <div className="mt-2 border-t border-[#EFE9DC] pt-2">
-                    <button
-                      type="button"
-                      onClick={(e) => handleLinkClick(e, '#featured-work')}
+                    <a
+                      href="#featured-work"
+                      onClick={(e) => handleSectionClick(e, '#featured-work')}
                       className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-[#121824] transition-colors hover:bg-[#FAF7F2] hover:text-[#9E2A2B]"
                     >
                       <span>Explore Featured Brand Decks</span>
                       <ArrowRightIcon className="h-3.5 w-3.5" />
-                    </button>
+                    </a>
                   </div>
                 </div>
               </div>
             )}
           </div>
 
-          {NAV_LINKS.filter((link) => link.href !== '#about' && link.href !== '#categories').map(
-            (link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={(e) => handleLinkClick(e, link.href)}
-                className="text-sm font-medium text-[#374151] transition-colors hover:text-[#9E2A2B] focus:outline-none focus-visible:text-[#9E2A2B] focus-visible:underline underline-offset-4"
-              >
-                {link.label}
-              </a>
-            ),
-          )}
+          <a
+            href="#featured-work"
+            onClick={(e) => handleSectionClick(e, '#featured-work')}
+            className="text-sm font-medium text-[#374151] transition-colors hover:text-[#9E2A2B] focus:outline-none focus-visible:text-[#9E2A2B]"
+          >
+            Featured Work
+          </a>
+
+          <a
+            href="#why-us"
+            onClick={(e) => handleSectionClick(e, '#why-us')}
+            className="text-sm font-medium text-[#374151] transition-colors hover:text-[#9E2A2B] focus:outline-none focus-visible:text-[#9E2A2B]"
+          >
+            Why Us
+          </a>
+
+          <a
+            href="#enquiry"
+            onClick={(e) => handleSectionClick(e, '#enquiry')}
+            className="text-sm font-medium text-[#374151] transition-colors hover:text-[#9E2A2B] focus:outline-none focus-visible:text-[#9E2A2B]"
+          >
+            Enquire
+          </a>
         </nav>
 
         {/* Desktop CTA & Mobile Toggle */}
         <div className="flex items-center gap-3">
           <a
             href="#enquiry"
-            onClick={(e) => handleLinkClick(e, '#enquiry')}
+            onClick={(e) => handleSectionClick(e, '#enquiry')}
             className="hidden sm:inline-flex items-center gap-2 rounded-full bg-[#9E2A2B] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#7F1D1D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9E2A2B] focus-visible:ring-offset-2"
           >
             <span>Request Quote</span>
@@ -257,13 +293,27 @@ export default function Header({ onNavigate, onSelectCollection }) {
         >
           <ul className="flex flex-col gap-1">
             <li>
-              <a
-                href="#about"
-                onClick={(e) => handleLinkClick(e, '#about')}
-                className="block rounded-lg px-3 py-2.5 text-base font-medium text-[#1F2937] transition-colors hover:bg-[#EFE8DB] hover:text-[#9E2A2B]"
+              <button
+                type="button"
+                onClick={() => handlePageClick('home')}
+                className={`block w-full rounded-lg px-3 py-2.5 text-left text-base font-medium transition-colors hover:bg-[#EFE8DB] ${
+                  activePage === 'home' ? 'text-[#9E2A2B] font-semibold' : 'text-[#1F2937]'
+                }`}
+              >
+                Home
+              </button>
+            </li>
+
+            <li>
+              <button
+                type="button"
+                onClick={() => handlePageClick('about')}
+                className={`block w-full rounded-lg px-3 py-2.5 text-left text-base font-medium transition-colors hover:bg-[#EFE8DB] ${
+                  activePage === 'about' ? 'text-[#9E2A2B] font-semibold' : 'text-[#1F2937]'
+                }`}
               >
                 About
-              </a>
+              </button>
             </li>
 
             {/* Mobile Collection Dropdown Accordion */}
@@ -273,7 +323,9 @@ export default function Header({ onNavigate, onSelectCollection }) {
                 onClick={() => setMobileCollectionOpen((prev) => !prev)}
                 aria-expanded={mobileCollectionOpen}
                 aria-controls="mobile-collection-submenu"
-                className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-base font-medium text-[#1F2937] transition-colors hover:bg-[#EFE8DB] hover:text-[#9E2A2B]"
+                className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-base font-medium transition-colors hover:bg-[#EFE8DB] ${
+                  activePage === 'collection' ? 'text-[#9E2A2B] font-semibold' : 'text-[#1F2937]'
+                }`}
               >
                 <span>Collection</span>
                 <ChevronDownIcon
@@ -288,11 +340,21 @@ export default function Header({ onNavigate, onSelectCollection }) {
                   id="mobile-collection-submenu"
                   className="mt-1 space-y-1 rounded-xl border border-[#E4DDD1] bg-white p-2"
                 >
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => handleCollectionItemClick('all')}
+                      className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold text-[#9E2A2B] hover:bg-[#FAF7F2]"
+                    >
+                      <span>All Card Collections</span>
+                      <ArrowRightIcon className="h-3.5 w-3.5" />
+                    </button>
+                  </li>
                   {PRODUCT_CATEGORIES.map((category) => (
                     <li key={category.id}>
                       <button
                         type="button"
-                        onClick={() => handleCollectionItemClick(category)}
+                        onClick={() => handleCollectionItemClick(category.id)}
                         className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-[#374151] transition-colors hover:bg-[#FAF7F2] hover:text-[#9E2A2B]"
                       >
                         <SuitIcon
@@ -307,38 +369,42 @@ export default function Header({ onNavigate, onSelectCollection }) {
                       </button>
                     </li>
                   ))}
-                  <li className="border-t border-[#EFE9DC] pt-1">
-                    <a
-                      href="#categories"
-                      onClick={(e) => handleLinkClick(e, '#categories')}
-                      className="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold text-[#9E2A2B] hover:bg-[#FAF7F2]"
-                    >
-                      <span>View All Categories</span>
-                      <ArrowRightIcon className="h-3.5 w-3.5" />
-                    </a>
-                  </li>
                 </ul>
               )}
             </li>
 
-            {NAV_LINKS.filter((link) => link.href !== '#about' && link.href !== '#categories').map(
-              (link) => (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    onClick={(e) => handleLinkClick(e, link.href)}
-                    className="block rounded-lg px-3 py-2.5 text-base font-medium text-[#1F2937] transition-colors hover:bg-[#EFE8DB] hover:text-[#9E2A2B]"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ),
-            )}
+            <li>
+              <a
+                href="#featured-work"
+                onClick={(e) => handleSectionClick(e, '#featured-work')}
+                className="block rounded-lg px-3 py-2.5 text-base font-medium text-[#1F2937] transition-colors hover:bg-[#EFE8DB] hover:text-[#9E2A2B]"
+              >
+                Featured Work
+              </a>
+            </li>
+            <li>
+              <a
+                href="#why-us"
+                onClick={(e) => handleSectionClick(e, '#why-us')}
+                className="block rounded-lg px-3 py-2.5 text-base font-medium text-[#1F2937] transition-colors hover:bg-[#EFE8DB] hover:text-[#9E2A2B]"
+              >
+                Why Us
+              </a>
+            </li>
+            <li>
+              <a
+                href="#enquiry"
+                onClick={(e) => handleSectionClick(e, '#enquiry')}
+                className="block rounded-lg px-3 py-2.5 text-base font-medium text-[#1F2937] transition-colors hover:bg-[#EFE8DB] hover:text-[#9E2A2B]"
+              >
+                Enquire
+              </a>
+            </li>
           </ul>
           <div className="mt-3 border-t border-[#E4DDD1] pt-3">
             <a
               href="#enquiry"
-              onClick={(e) => handleLinkClick(e, '#enquiry')}
+              onClick={(e) => handleSectionClick(e, '#enquiry')}
               className="flex w-full items-center justify-center gap-2 rounded-full bg-[#9E2A2B] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#7F1D1D]"
             >
               <span>Request Custom Quote</span>

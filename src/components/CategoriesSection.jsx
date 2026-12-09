@@ -1,7 +1,11 @@
 import { PRODUCT_CATEGORIES } from '../data/siteData';
 import { ArrowRightIcon, SuitIcon } from './SuitIcon';
 
-export default function CategoriesSection({ onSelectCategory, highlightedCategoryId }) {
+export default function CategoriesSection({
+  onSelectCategory,
+  onOpenCollectionPage,
+  highlightedCategoryId,
+}) {
   return (
     <section
       id="categories"
@@ -9,18 +13,31 @@ export default function CategoriesSection({ onSelectCategory, highlightedCategor
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#9E2A2B]">
-            <SuitIcon suit="heart" className="h-3.5 w-3.5" />
-            <span>Product Collection</span>
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#9E2A2B]">
+              <SuitIcon suit="heart" className="h-3.5 w-3.5" />
+              <span>Product Collection</span>
+            </div>
+            <h2 className="font-display mt-3 text-3xl font-semibold tracking-tight text-[#121824] sm:text-4xl">
+              Card Decks Tailored to Every Purpose
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-[#4B5563]">
+              Explore our core playing card and specialty deck categories. Select any
+              category to pre-fill an enquiry for your custom project.
+            </p>
           </div>
-          <h2 className="font-display mt-3 text-3xl font-semibold tracking-tight text-[#121824] sm:text-4xl">
-            Card Decks Tailored to Every Purpose
-          </h2>
-          <p className="mt-3 text-base leading-relaxed text-[#4B5563]">
-            Explore our core playing card and specialty deck categories. Select any
-            category to pre-fill an enquiry for your custom project.
-          </p>
+
+          {onOpenCollectionPage && (
+            <button
+              type="button"
+              onClick={() => onOpenCollectionPage('all')}
+              className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-[#121824] bg-white px-5 py-2.5 text-sm font-semibold text-[#121824] transition-colors hover:bg-[#121824] hover:text-white sm:self-auto"
+            >
+              <span>View Collection Page</span>
+              <ArrowRightIcon className="h-4 w-4" />
+            </button>
+          )}
         </div>
 
         {/* 6 Category Cards Grid */}
@@ -85,15 +102,25 @@ export default function CategoriesSection({ onSelectCategory, highlightedCategor
                   </ul>
                 </div>
 
-                <div className="mt-6 pt-2">
+                <div className="mt-6 flex items-center justify-between gap-3 pt-2">
                   <button
                     type="button"
                     onClick={() => onSelectCategory(category.title)}
                     className="inline-flex items-center gap-2 text-sm font-semibold text-[#9E2A2B] transition-colors hover:text-[#7F1D1D] focus:outline-none focus-visible:underline"
                   >
-                    <span>Enquire about {category.title}</span>
+                    <span>Enquire</span>
                     <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </button>
+
+                  {onOpenCollectionPage && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenCollectionPage(category.id)}
+                      className="text-xs font-semibold text-[#6B7280] transition-colors hover:text-[#121824]"
+                    >
+                      View Details
+                    </button>
+                  )}
                 </div>
               </article>
             );

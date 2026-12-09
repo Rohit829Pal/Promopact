@@ -1,4 +1,4 @@
-import { SuitIcon } from './SuitIcon';
+import { ArrowRightIcon, SuitIcon } from './SuitIcon';
 
 const CAPABILITIES = [
   {
@@ -18,7 +18,7 @@ const CAPABILITIES = [
   },
 ];
 
-export default function AboutSection() {
+export default function AboutSection({ onOpenAboutPage }) {
   return (
     <section id="about" className="bg-[#FAF7F2] py-16 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -47,6 +47,19 @@ export default function AboutSection() {
               bulk dispatch, we make it straightforward to turn your concept into a
               finished, playable deck that people keep and use.
             </p>
+
+            {onOpenAboutPage && (
+              <div className="mt-7">
+                <button
+                  type="button"
+                  onClick={onOpenAboutPage}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#121824] px-6 py-2.5 text-sm font-semibold text-[#121824] transition-colors hover:bg-[#121824] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9E2A2B]"
+                >
+                  <span>Read Full About Page</span>
+                  <ArrowRightIcon className="h-4 w-4" />
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Capabilities Panel */}
