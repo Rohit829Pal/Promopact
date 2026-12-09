@@ -3,8 +3,7 @@ import { ArrowRightIcon, SuitIcon } from './SuitIcon';
 
 export default function CollectionPage({
   activeCollectionId,
-  onSelectCollectionFilter,
-  onNavigatePage,
+  onNavigate,
   onEnquireCategory,
 }) {
   const selectedCategory =
@@ -26,19 +25,31 @@ export default function CollectionPage({
       <section className="cardstock-pattern text-white">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-18 lg:px-8">
           <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-xs text-[#D1D5DB]">
-            <button
-              type="button"
-              onClick={() => onNavigatePage('home')}
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/');
+              }}
               className="hover:text-[#E5C272] transition-colors"
             >
               Home
-            </button>
+            </a>
             <span aria-hidden="true">/</span>
-            <span className="font-semibold text-[#E5C272]">Collection</span>
+            <a
+              href="/collection"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/collection');
+              }}
+              className={selectedCategory ? 'hover:text-[#E5C272] transition-colors' : 'font-semibold text-[#E5C272]'}
+            >
+              Collection
+            </a>
             {selectedCategory && (
               <>
                 <span aria-hidden="true">/</span>
-                <span className="text-white">{selectedCategory.title}</span>
+                <span className="font-semibold text-[#E5C272]">{selectedCategory.title}</span>
               </>
             )}
           </nav>
@@ -73,10 +84,13 @@ export default function CollectionPage({
             role="group"
             aria-label="Filter collection categories"
           >
-            <button
-              type="button"
-              onClick={() => onSelectCollectionFilter('all')}
-              aria-pressed={!selectedCategory}
+            <a
+              href="/collection"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/collection');
+              }}
+              aria-current={!selectedCategory ? 'page' : undefined}
               className={`rounded-full px-4 py-2 text-xs font-semibold transition-all sm:text-sm ${
                 !selectedCategory
                   ? 'bg-[#121824] text-[#E5C272] shadow-sm'
@@ -84,16 +98,19 @@ export default function CollectionPage({
               }`}
             >
               All Collections ({PRODUCT_CATEGORIES.length})
-            </button>
+            </a>
 
             {PRODUCT_CATEGORIES.map((cat) => {
               const isActive = activeCollectionId === cat.id;
               return (
-                <button
+                <a
                   key={cat.id}
-                  type="button"
-                  onClick={() => onSelectCollectionFilter(cat.id)}
-                  aria-pressed={isActive}
+                  href={`/collection/${cat.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(`/collection/${cat.id}`);
+                  }}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`rounded-full px-4 py-2 text-xs font-semibold transition-all sm:text-sm ${
                     isActive
                       ? 'bg-[#9E2A2B] text-white shadow-sm'
@@ -101,7 +118,7 @@ export default function CollectionPage({
                   }`}
                 >
                   {cat.title}
-                </button>
+                </a>
               );
             })}
           </div>
@@ -194,13 +211,16 @@ export default function CollectionPage({
             </div>
 
             {selectedCategory && (
-              <button
-                type="button"
-                onClick={() => onSelectCollectionFilter('all')}
+              <a
+                href="/collection"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/collection');
+                }}
                 className="text-sm font-semibold text-[#9E2A2B] hover:underline self-start sm:self-auto"
               >
-                Show all sample decks
-              </button>
+                Show all collections
+              </a>
             )}
           </div>
 
@@ -241,8 +261,22 @@ export default function CollectionPage({
               ))}
             </div>
           ) : (
-            <div className="mt-6 rounded-2xl border border-[#E2DACB] bg-white p-6 text-sm text-[#4B5563]">
-              Custom sample layouts for <span className="font-semibold text-[#121824]">{selectedCategory?.title}</span> can be tailored to your artwork and box format. Use the enquiry form below to request samples or share your brief.
+            <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-[#E2DACB] bg-white p-6 text-sm text-[#4B5563] sm:flex-row sm:items-center sm:justify-between">
+              <p>
+                Custom sample layouts for{' '}
+                <span className="font-semibold text-[#121824]">
+                  {selectedCategory?.title}
+                </span>{' '}
+                can be tailored to your artwork and box format.
+              </p>
+              <button
+                type="button"
+                onClick={() => onEnquireCategory(selectedCategory?.title)}
+                className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#9E2A2B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#7F1D1D]"
+              >
+                <span>Enquire Now</span>
+                <ArrowRightIcon className="h-4 w-4" />
+              </button>
             </div>
           )}
         </div>

@@ -1,8 +1,13 @@
 import { PRODUCT_CATEGORIES } from '../data/siteData';
 import { SuitIcon } from './SuitIcon';
 
-export default function Footer({ onNavigatePage, onNavigateSection, onSelectCollection }) {
+export default function Footer({ onNavigate }) {
   const year = new Date().getFullYear();
+
+  const handleLinkClick = (e, path) => {
+    e.preventDefault();
+    onNavigate(path);
+  };
 
   return (
     <footer className="bg-[#121824] text-[#D1D5DB]">
@@ -29,46 +34,43 @@ export default function Footer({ onNavigatePage, onNavigateSection, onSelectColl
             </p>
           </div>
 
-          {/* Quick Navigation */}
+          {/* Pages Navigation */}
           <div className="md:col-span-3">
             <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E5C272]">
-              Pages &amp; Sections
+              Pages
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigatePage('home')}
+                <a
+                  href="/"
+                  onClick={(e) => handleLinkClick(e, '/')}
                   className="transition-colors hover:text-white"
                 >
                   Home
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigatePage('about')}
-                  className="transition-colors hover:text-white"
-                >
-                  About Us
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onSelectCollection('all')}
-                  className="transition-colors hover:text-white"
-                >
-                  Collection
-                </button>
+                </a>
               </li>
               <li>
                 <a
-                  href="#featured-work"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigateSection('#featured-work');
-                  }}
+                  href="/about"
+                  onClick={(e) => handleLinkClick(e, '/about')}
+                  className="transition-colors hover:text-white"
+                >
+                  About Us
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/collection"
+                  onClick={(e) => handleLinkClick(e, '/collection')}
+                  className="transition-colors hover:text-white"
+                >
+                  Collection
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/featured-work"
+                  onClick={(e) => handleLinkClick(e, '/featured-work')}
                   className="transition-colors hover:text-white"
                 >
                   Featured Work
@@ -76,20 +78,17 @@ export default function Footer({ onNavigatePage, onNavigateSection, onSelectColl
               </li>
               <li>
                 <a
-                  href="#enquiry"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigateSection('#enquiry');
-                  }}
+                  href="/contact"
+                  onClick={(e) => handleLinkClick(e, '/contact')}
                   className="transition-colors hover:text-white"
                 >
-                  Enquire
+                  Contact &amp; Enquiry
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Product Categories */}
+          {/* Product Collection */}
           <div className="md:col-span-4">
             <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E5C272]">
               Card Collection
@@ -97,13 +96,13 @@ export default function Footer({ onNavigatePage, onNavigateSection, onSelectColl
             <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
               {PRODUCT_CATEGORIES.map((category) => (
                 <li key={category.id}>
-                  <button
-                    type="button"
-                    onClick={() => onSelectCollection(category.id)}
-                    className="text-left transition-colors hover:text-white"
+                  <a
+                    href={`/collection/${category.id}`}
+                    onClick={(e) => handleLinkClick(e, `/collection/${category.id}`)}
+                    className="transition-colors hover:text-white"
                   >
                     {category.title}
-                  </button>
+                  </a>
                 </li>
               ))}
             </ul>

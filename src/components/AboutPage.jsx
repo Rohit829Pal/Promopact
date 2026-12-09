@@ -46,20 +46,23 @@ const CRAFT_PILLARS = [
   },
 ];
 
-export default function AboutPage({ onNavigatePage, onOpenCollection, onGoEnquiry }) {
+export default function AboutPage({ onNavigate }) {
   return (
     <div className="bg-[#FAF7F2]">
       {/* Page Hero / Banner */}
       <section className="cardstock-pattern text-white">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-xs text-[#D1D5DB]">
-            <button
-              type="button"
-              onClick={() => onNavigatePage('home')}
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/');
+              }}
               className="hover:text-[#E5C272] transition-colors"
             >
               Home
-            </button>
+            </a>
             <span aria-hidden="true">/</span>
             <span className="font-semibold text-[#E5C272]">About Us</span>
           </nav>
@@ -83,21 +86,27 @@ export default function AboutPage({ onNavigatePage, onOpenCollection, onGoEnquir
               </p>
 
               <div className="mt-8 flex flex-wrap gap-3.5">
-                <button
-                  type="button"
-                  onClick={onOpenCollection}
+                <a
+                  href="/collection"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/collection');
+                  }}
                   className="inline-flex items-center gap-2 rounded-full bg-[#9E2A2B] px-6 py-3 text-sm font-semibold text-white shadow-md transition-colors hover:bg-[#B83234]"
                 >
                   <span>Explore Card Collection</span>
                   <ArrowRightIcon className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={onGoEnquiry}
+                </a>
+                <a
+                  href="/contact"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/contact');
+                  }}
                   className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/5 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-[#C89B3C]/70 hover:bg-white/10"
                 >
                   <span>Request Custom Quote</span>
-                </button>
+                </a>
               </div>
             </div>
 
@@ -191,6 +200,28 @@ export default function AboutPage({ onNavigatePage, onOpenCollection, onGoEnquir
                 </p>
               </div>
             ))}
+          </div>
+
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E2DACB] bg-white p-6 shadow-sm">
+            <div>
+              <h3 className="font-display text-xl font-semibold text-[#121824]">
+                Ready to discuss your custom card deck?
+              </h3>
+              <p className="mt-1 text-sm text-[#4B5563]">
+                Share your card category and packaging preferences with our team.
+              </p>
+            </div>
+            <a
+              href="/contact"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/contact');
+              }}
+              className="inline-flex items-center gap-2 rounded-full bg-[#9E2A2B] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#7F1D1D]"
+            >
+              <span>Go to Enquiry Page</span>
+              <ArrowRightIcon className="h-4 w-4" />
+            </a>
           </div>
         </div>
       </section>

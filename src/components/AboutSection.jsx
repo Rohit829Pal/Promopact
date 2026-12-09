@@ -50,14 +50,17 @@ export default function AboutSection({ onOpenAboutPage }) {
 
             {onOpenAboutPage && (
               <div className="mt-7">
-                <button
-                  type="button"
-                  onClick={onOpenAboutPage}
+                <a
+                  href="/about"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenAboutPage();
+                  }}
                   className="inline-flex items-center gap-2 rounded-full border border-[#121824] px-6 py-2.5 text-sm font-semibold text-[#121824] transition-colors hover:bg-[#121824] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9E2A2B]"
                 >
                   <span>Read Full About Page</span>
                   <ArrowRightIcon className="h-4 w-4" />
-                </button>
+                </a>
               </div>
             )}
           </div>

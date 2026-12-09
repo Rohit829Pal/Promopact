@@ -1,9 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import AboutPage from './components/AboutPage';
 import AboutSection from './components/AboutSection';
 import CategoriesSection from './components/CategoriesSection';
 import CollectionPage from './components/CollectionPage';
+import ContactPage from './components/ContactPage';
 import EnquirySection from './components/EnquirySection';
+import FeaturedWorkPage from './components/FeaturedWorkPage';
 import FeaturedWorkSection from './components/FeaturedWorkSection';
 import Footer from './components/Footer';
 import Header from './components/Header';
@@ -11,71 +13,100 @@ import HeroSection from './components/HeroSection';
 import WhyChooseUsSection from './components/WhyChooseUsSection';
 import { ENQUIRY_CATEGORIES, PRODUCT_CATEGORIES } from './data/siteData';
 
+const VALID_COLLECTION_IDS = new Set(PRODUCT_CATEGORIES.map((c) => c.id));
+
+function normalizePath(rawPath) {
+  if (!rawPath) return '/';
+  const cleaned = rawPath.replace(/\/+$/, '');
+  return cleaned || '/';
+}
+
+function getPageTitle(path) {
+  if (path === '/about') {
+    return 'About Us | A India Print House';
+  }
+  if (path === '/collection') {
+    return 'Card Collection | A India Print House';
+  }
+  if (path.startsWith('/collection/')) {
+    const id = path.slice('/collection/'.length);
+    const cat = PRODUCT_CATEGORIES.find((c) => c.id === id);
+    return cat
+      ? `${cat.title} | Collection | A India Print House`
+      : 'Card Collection | A India Print House';
+  }
+  if (path === '/featured-work') {
+    return 'Featured Work | A India Print House';
+  }
+  if (path === '/contact') {
+    return 'Contact & Enquiry | A India Print House';
+  }
+  return 'A India Print House | Custom Playing Cards & Specialty Card Decks';
+}
+
 export default function App() {
-  const [activePage, setActivePage] = useState('home');
-  const [activeCollectionId, setActiveCollectionId] = useState('all');
+  const [currentPath, setCurrentPath] = useState(() =>
+    normalizePath(window.location.pathname),
+  );
   const [selectedCategory, setSelectedCategory] = useState(ENQUIRY_CATEGORIES[0]);
   const [submittedEnquiry, setSubmittedEnquiry] = useState(null);
 
-  const scrollToTarget = useCallback((href) => {
-    if (!href || href === '#top') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    const id = href.startsWith('#') ? href.slice(1) : href;
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+  useEffect(() => {
+    const handlePopState = () => {
+      setCurrentPath(normalizePath(window.location.pathname));
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const handleNavigatePage = useCallback((page) => {
-    setActivePage(page);
+  useEffect(() => {
+    document.title = getPageTitle(currentPath);
+  }, [currentPath]);
+
+  const navigate = useCallback((targetPath) => {
+    const nextPath = normalizePath(targetPath);
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+    }
+    setCurrentPath(nextPath);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const handleNavigateSection = useCallback(
-    (href) => {
-      if (href === '#enquiry') {
-        scrollToTarget('#enquiry');
-        return;
-      }
-
-      if (activePage !== 'home') {
-        setActivePage('home');
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => scrollToTarget(href));
-        });
-      } else {
-        scrollToTarget(href);
-      }
-    },
-    [activePage, scrollToTarget],
-  );
-
-  const handleSelectCollection = useCallback((collectionId) => {
-    setActiveCollectionId(collectionId);
-    setActivePage('collection');
-
-    if (collectionId !== 'all') {
-      const matched = PRODUCT_CATEGORIES.find((cat) => cat.id === collectionId);
-      if (matched) {
-        setSelectedCategory(matched.title);
-      }
-    }
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
-
-  const handleSelectCategory = useCallback(
+  const handleEnquireCategory = useCallback(
     (categoryName) => {
-      setSelectedCategory(categoryName);
+      if (categoryName) {
+        setSelectedCategory(categoryName);
+      }
       setSubmittedEnquiry(null);
-      scrollToTarget('#enquiry');
+      navigate('/contact');
     },
-    [scrollToTarget],
+    [navigate],
   );
+
+  const handleOpenCollection = useCallback(
+    (collectionId) => {
+      if (!collectionId || collectionId === 'all') {
+        navigate('/collection');
+      } else {
+        navigate(`/collection/${collectionId}`);
+      }
+    },
+    [navigate],
+  );
+
+  const activeCollectionId = currentPath.startsWith('/collection/')
+    ? (() => {
+        const id = currentPath.slice('/collection/'.length);
+        return VALID_COLLECTION_IDS.has(id) ? id : 'all';
+      })()
+    : 'all';
+
+  const isAboutPage = currentPath === '/about';
+  const isCollectionPage =
+    currentPath === '/collection' || currentPath.startsWith('/collection/');
+  const isFeaturedPage = currentPath === '/featured-work';
+  const isContactPage = currentPath === '/contact';
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#141820]">
@@ -86,61 +117,54 @@ export default function App() {
         Skip to main content
       </a>
 
-      <Header
-        activePage={activePage}
-        onNavigatePage={handleNavigatePage}
-        onNavigateSection={handleNavigateSection}
-        onSelectCollection={handleSelectCollection}
-      />
+      <Header currentPath={currentPath} onNavigate={navigate} />
 
       <main id="main-content" className="flex-1">
-        {activePage === 'about' && (
-          <AboutPage
-            onNavigatePage={handleNavigatePage}
-            onOpenCollection={() => handleSelectCollection('all')}
-            onGoEnquiry={() => scrollToTarget('#enquiry')}
-          />
-        )}
-
-        {activePage === 'collection' && (
+        {isAboutPage ? (
+          <AboutPage onNavigate={navigate} />
+        ) : isCollectionPage ? (
           <CollectionPage
             activeCollectionId={activeCollectionId}
-            onSelectCollectionFilter={setActiveCollectionId}
-            onNavigatePage={handleNavigatePage}
-            onEnquireCategory={handleSelectCategory}
+            onNavigate={navigate}
+            onEnquireCategory={handleEnquireCategory}
           />
-        )}
-
-        {activePage === 'home' && (
+        ) : isFeaturedPage ? (
+          <FeaturedWorkPage
+            onNavigate={navigate}
+            onRequestSimilar={handleEnquireCategory}
+          />
+        ) : isContactPage ? (
+          <ContactPage
+            onNavigate={navigate}
+            selectedCategory={selectedCategory}
+            onCategoryChange={setSelectedCategory}
+            submittedEnquiry={submittedEnquiry}
+            onSubmitSuccess={setSubmittedEnquiry}
+            onResetEnquiry={() => setSubmittedEnquiry(null)}
+          />
+        ) : (
           <>
-            <HeroSection onNavigate={handleNavigateSection} />
-            <AboutSection onOpenAboutPage={() => handleNavigatePage('about')} />
+            <HeroSection onNavigate={navigate} />
+            <AboutSection onOpenAboutPage={() => navigate('/about')} />
             <CategoriesSection
-              onSelectCategory={handleSelectCategory}
-              onOpenCollectionPage={handleSelectCollection}
-              highlightedCategoryId={
-                activeCollectionId !== 'all' ? activeCollectionId : ''
-              }
+              onSelectCategory={handleEnquireCategory}
+              onOpenCollectionPage={handleOpenCollection}
+              highlightedCategoryId=""
             />
-            <FeaturedWorkSection onRequestSimilar={handleSelectCategory} />
-            <WhyChooseUsSection onNavigate={handleNavigateSection} />
+            <FeaturedWorkSection onRequestSimilar={handleEnquireCategory} />
+            <WhyChooseUsSection onNavigate={navigate} />
+            <EnquirySection
+              selectedCategory={selectedCategory}
+              onCategoryChange={setSelectedCategory}
+              submittedEnquiry={submittedEnquiry}
+              onSubmitSuccess={setSubmittedEnquiry}
+              onResetEnquiry={() => setSubmittedEnquiry(null)}
+            />
           </>
         )}
-
-        <EnquirySection
-          selectedCategory={selectedCategory}
-          onCategoryChange={setSelectedCategory}
-          submittedEnquiry={submittedEnquiry}
-          onSubmitSuccess={setSubmittedEnquiry}
-          onResetEnquiry={() => setSubmittedEnquiry(null)}
-        />
       </main>
 
-      <Footer
-        onNavigatePage={handleNavigatePage}
-        onNavigateSection={handleNavigateSection}
-        onSelectCollection={handleSelectCollection}
-      />
+      <Footer onNavigate={navigate} />
     </div>
   );
 }

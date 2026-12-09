@@ -27,10 +27,10 @@ export default function HeroSection({ onNavigate }) {
 
           <div className="mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center">
             <a
-              href="#enquiry"
+              href="/contact"
               onClick={(e) => {
                 e.preventDefault();
-                onNavigate('#enquiry');
+                onNavigate('/contact');
               }}
               className="inline-flex items-center justify-center gap-2 rounded-full bg-[#9E2A2B] px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#9E2A2B]/25 transition-all hover:bg-[#B83234] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C272] focus-visible:ring-offset-2 focus-visible:ring-offset-[#121824]"
             >
@@ -39,14 +39,14 @@ export default function HeroSection({ onNavigate }) {
             </a>
 
             <a
-              href="#featured-work"
+              href="/collection"
               onClick={(e) => {
                 e.preventDefault();
-                onNavigate('#featured-work');
+                onNavigate('/collection');
               }}
               className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/5 px-7 py-3.5 text-sm font-semibold text-white transition-all hover:border-[#C89B3C]/70 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C272]"
             >
-              <span>Explore Featured Work</span>
+              <span>Explore Collection</span>
             </a>
           </div>
 

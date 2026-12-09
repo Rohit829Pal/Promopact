@@ -28,10 +28,10 @@ export default function WhyChooseUsSection({ onNavigate }) {
 
             <div className="mt-8">
               <a
-                href="#enquiry"
+                href="/contact"
                 onClick={(e) => {
                   e.preventDefault();
-                  onNavigate('#enquiry');
+                  onNavigate('/contact');
                 }}
                 className="inline-flex items-center gap-2 rounded-full border border-[#C89B3C]/60 bg-[#C89B3C]/15 px-6 py-3 text-sm font-semibold text-[#FDE68A] transition-all hover:bg-[#C89B3C] hover:text-[#121824] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C272]"
               >
